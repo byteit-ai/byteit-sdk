@@ -1,0 +1,755 @@
+{
+  "_generated": "by contracts/generators/generate_mcp_tools.py; do not edit",
+  "version": "2.1.0",
+  "instructions": "ByteIt processes documents. Upload a document with create_parse_job (file content as base64), poll read_job_status until it is completed, then read the output with read_job_result. Use create_extract_job on a completed parse job to pull structured fields with a JSON schema.",
+  "tools": [
+    {
+      "name": "create_parse_job",
+      "title": "Create parse job",
+      "description": "Create parse job\n\nCreate a parse job entry for document processing.",
+      "method": "POST",
+      "path": "/v1/jobs/parse-jobs/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": "multipart",
+      "file_fields": [
+        "file",
+        "files"
+      ],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "object",
+            "description": "A file: its name (with extension) and its content in base64.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "content_base64": {
+                "type": "string",
+                "contentEncoding": "base64"
+              }
+            },
+            "required": [
+              "name",
+              "content_base64"
+            ],
+            "additionalProperties": false
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A file: its name (with extension) and its content in base64.",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "content_base64": {
+                  "type": "string",
+                  "contentEncoding": "base64"
+                }
+              },
+              "required": [
+                "name",
+                "content_base64"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Upload up to 25 files in one request (localfile connector only). Mutually exclusive with 'file'.",
+            "maxItems": 25
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Optional nickname for easier job identification.",
+            "maxLength": 255
+          },
+          "output_format": {
+            "enum": [
+              "txt",
+              "json",
+              "html",
+              "md",
+              "zip"
+            ],
+            "type": "string",
+            "description": "Output format for the result: 'txt', 'json', 'html', 'md', 'zip'"
+          },
+          "input_connector": {
+            "enum": [
+              "localfile",
+              "s3"
+            ],
+            "type": "string",
+            "default": "localfile",
+            "description": "Where to read the document from: 'localfile' (upload) or 's3'."
+          },
+          "input_connection_data": {
+            "type": "object",
+            "properties": {
+              "source_bucket": {
+                "type": "string",
+                "description": "S3 bucket that holds the source object(s)."
+              },
+              "source_path_inside_bucket": {
+                "type": "string",
+                "description": "Single object key inside the bucket (mutually exclusive with source_paths)."
+              },
+              "source_paths": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Bulk object keys inside the bucket (mutually exclusive with source_path_inside_bucket)."
+              }
+            },
+            "description": "Configuration for the input connector. For localfile: leave empty."
+          },
+          "output_connector": {
+            "enum": [
+              "localfile",
+              "s3"
+            ],
+            "type": "string",
+            "description": "Where to deliver the result: 's3' (your bucket, see output_connection_data). Leave empty to download it from ByteIt."
+          },
+          "output_connection_data": {
+            "type": "object",
+            "properties": {
+              "bucket": {
+                "type": "string",
+                "description": "Destination S3 bucket."
+              },
+              "path": {
+                "type": "string",
+                "description": "Destination key prefix or object path inside the bucket."
+              }
+            },
+            "description": "Configuration for the output connector."
+          },
+          "processing_options": {
+            "type": "object",
+            "properties": {
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "page_range": {
+                "type": "string",
+                "default": ""
+              },
+              "image_annotations": {
+                "type": "boolean",
+                "default": false
+              },
+              "force_image_annotations": {
+                "type": "boolean",
+                "default": false
+              },
+              "table_enrichment": {
+                "type": "boolean",
+                "default": false
+              },
+              "parse_type": {
+                "enum": [
+                  "auto",
+                  "complex",
+                  "handwritten"
+                ],
+                "type": "string",
+                "default": "auto"
+              },
+              "output_format": {
+                "enum": [
+                  "txt",
+                  "json",
+                  "html",
+                  "md",
+                  "zip"
+                ],
+                "type": "string",
+                "default": "txt"
+              }
+            },
+            "description": "Processing options for the job."
+          },
+          "queue_for_batch": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, the job is accepted and held in queued status instead of starting processing immediately."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_extract_job",
+      "title": "Create extract job",
+      "description": "Create extract job\n\nCreate an extract job from an existing parse job.",
+      "method": "POST",
+      "path": "/v1/jobs/extract-jobs/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": "json",
+      "file_fields": [],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "parse_job_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Public ID of the completed parse job to extract data from."
+          },
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "JSON extraction schema for the extract job."
+          },
+          "extraction_complexity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "type": "string",
+            "default": "medium",
+            "description": "Complexity tier for the extraction: low, medium, or high."
+          }
+        },
+        "required": [
+          "parse_job_id",
+          "schema"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_classification_job",
+      "title": "Create classification job",
+      "description": "Create classification job\n\nCreate a user-requested classification job from an uploaded file.",
+      "method": "POST",
+      "path": "/v1/jobs/classification-jobs/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": "multipart",
+      "file_fields": [
+        "file"
+      ],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "object",
+            "description": "A file: its name (with extension) and its content in base64.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "content_base64": {
+                "type": "string",
+                "contentEncoding": "base64"
+              }
+            },
+            "required": [
+              "name",
+              "content_base64"
+            ],
+            "additionalProperties": false
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Class label returned by the classifier."
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Short description of when this class applies."
+                }
+              },
+              "required": [
+                "description",
+                "label"
+              ]
+            },
+            "description": "Optional list of {label, description} objects. When omitted, system default classes are used. When provided, only these classes are used."
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Optional nickname for easier job identification.",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_custom_job",
+      "title": "Create custom job",
+      "description": "Create custom job\n\nRun the custom processing set up for your account. Custom jobs are solutions built on the ByteIt platform for requirements beyond the standard parse, extract and classification jobs (a specific document family, output layout or business rule). Follow and download them like any other job with `jobs`; `jobs.download_result` can include the extra files a custom job produces. To get one for your needs, contact ByteIt.",
+      "method": "POST",
+      "path": "/v1/jobs/custom-jobs/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": "multipart",
+      "file_fields": [
+        "files"
+      ],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A file: its name (with extension) and its content in base64.",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "content_base64": {
+                  "type": "string",
+                  "contentEncoding": "base64"
+                }
+              },
+              "required": [
+                "name",
+                "content_base64"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Upload up to 25 documents for one custom job.",
+            "maxItems": 25
+          },
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Optional JSON extraction schema for the custom job."
+          },
+          "user_prompt": {
+            "type": "string",
+            "description": "Optional user prompt appended to the custom job request."
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Optional nickname for easier job identification.",
+            "maxLength": 255
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_jobs",
+      "title": "List jobs",
+      "description": "List jobs\n\nList your jobs of every type, newest first. Filter with `job_type` and page backwards with `before`.",
+      "method": "GET",
+      "path": "/v1/jobs/",
+      "path_params": [],
+      "query_params": [
+        "before",
+        "job_type",
+        "limit"
+      ],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Cursor for the next page: pass the `created_at` of the last job you received to get older jobs (ISO 8601)."
+          },
+          "job_type": {
+            "enum": [
+              "parse",
+              "extract",
+              "schema",
+              "classification",
+              "custom",
+              "validation"
+            ],
+            "type": "string",
+            "minLength": 1,
+            "description": "Only list jobs of this type."
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Maximum number of jobs to return (default 50)."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_job",
+      "title": "Get job",
+      "description": "Get job\n\nRetrieve any of your jobs by its ID. The response shape depends on `job_type`.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_job_nickname",
+      "title": "Update job nickname",
+      "description": "Update job nickname\n\nSet or clear the display name of any of your jobs.",
+      "method": "PATCH",
+      "path": "/v1/jobs/{id}/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_encoding": "json",
+      "file_fields": [],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Optional display nickname for the job."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_job_input_file",
+      "title": "Download job input file",
+      "description": "Download job input file\n\nDownload the original input file of a job by its public ID.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}/input-file/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_job_result",
+      "title": "Download job result",
+      "description": "Download job result\n\nDownload the result of a completed job; what you get depends on its `job_type`:\n\n- `parse`: the parsed document (in `output_format` when given);\n- `extract`: JSON shaped by your extraction schema;\n- `classification`: JSON with the `document_class` and the classified `pages`;\n- `custom`: the custom job's result, or with `include_extras` one ZIP with the result and its extra files under `extras/`.\n\nResponds with 409 while the job is still processing.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}/result/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [
+        "include_extras",
+        "output_format"
+      ],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "include_extras": {
+            "type": "boolean",
+            "default": false,
+            "description": "Custom jobs only: return one ZIP with the result and the job's extra files (under `extras/`) instead of the result alone."
+          },
+          "output_format": {
+            "enum": [
+              "txt",
+              "json",
+              "html",
+              "md",
+              "zip"
+            ],
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional output format override. When set, the result file with the requested extension is retrieved instead of the default. Case-insensitive."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_job_status",
+      "title": "Get job processing status with progress",
+      "description": "Get job processing status with progress\n\nReturn job processing status with estimated progress.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}/status/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_saved_schemas",
+      "title": "List saved schemas",
+      "description": "List saved schemas\n\nReturn all saved schemas owned by the authenticated user.",
+      "method": "GET",
+      "path": "/v1/schemas/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_saved_schema",
+      "title": "Save schema",
+      "description": "Save schema\n\nPersist a validated schema for the authenticated user.",
+      "method": "POST",
+      "path": "/v1/schemas/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": "json",
+      "file_fields": [],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique name to save the schema under (per user).",
+            "maxLength": 255
+          },
+          "schema_json": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "JSON extraction schema to save."
+          }
+        },
+        "required": [
+          "name",
+          "schema_json"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_saved_schema",
+      "title": "Get saved schema",
+      "description": "Get saved schema\n\nReturn a saved schema owned by the authenticated user.",
+      "method": "GET",
+      "path": "/v1/schemas/{name}/",
+      "path_params": [
+        "name"
+      ],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[^/]+$"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_document_classes",
+      "title": "List document classes",
+      "description": "List document classes\n\nReturn default catalogue entries plus the user's custom classes.",
+      "method": "GET",
+      "path": "/v1/document-classes/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_document_class",
+      "title": "Create document class",
+      "description": "Create document class\n\nPersist a new user-owned document class.",
+      "method": "POST",
+      "path": "/v1/document-classes/",
+      "path_params": [],
+      "query_params": [],
+      "body_encoding": "json",
+      "file_fields": [],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Class label returned by the classifier.",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short description of when this class applies."
+          }
+        },
+        "required": [
+          "description",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_document_class",
+      "title": "Get document class",
+      "description": "Get document class\n\nReturn one document class by id.",
+      "method": "GET",
+      "path": "/v1/document-classes/{id}/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_encoding": null,
+      "file_fields": [],
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_document_class",
+      "title": "Update document class",
+      "description": "Update document class\n\nUpdate an owned custom document class.",
+      "method": "PUT",
+      "path": "/v1/document-classes/{id}/",
+      "path_params": [
+        "id"
+      ],
+      "query_params": [],
+      "body_encoding": "json",
+      "file_fields": [],
+      "read_only": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Class label returned by the classifier.",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short description of when this class applies."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

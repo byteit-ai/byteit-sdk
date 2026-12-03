@@ -1,11 +1,20 @@
 # ByteIt SDK for TypeScript
 
+[![npm shield](https://img.shields.io/npm/v/@byteit/sdk)](https://www.npmjs.com/package/@byteit/sdk)
+
 The official ByteIt SDK: parse documents, extract structured data with a JSON schema, classify and split documents, and track every job — with typed models, typed errors, automatic retries and timeouts.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Endpoints](#endpoints)
+- [Jobs, results and errors](#jobs-results-and-errors)
+- [Errors, retries and timeouts](#errors-retries-and-timeouts)
+- [Contributing](#contributing)
 
 ## Quick start
 
-Not on npm yet: build this directory (`pnpm install && pnpm build`) and
-add it to your project with `npm install <path-to>/typescript`.
+Install it with `npm install @byteit/sdk`.
 
 Every job runs the same way: create it with its type's `create(...)`,
 poll `client.jobs.getStatus` until it is `completed` or `failed`, then
@@ -243,36 +252,22 @@ await client.documentClasses.delete({
 });
 ```
 
-### API keys
-
-**Create API key** → `ByteIt.CreateApiKeyResponse`
-
-```typescript
-await client.apiKeys.create({
-    name: "ci-pipeline",
-    expires_in_days: 90
-});
-```
-
-**Delete API key** → `ByteIt.ApiKeyResponse`
-
-```typescript
-await client.apiKeys.delete({
-    name: "ci-pipeline"
-});
-```
-
-**List API keys** → `ByteIt.ReadApiKeysResponse`
-
-```typescript
-await client.apiKeys.list();
-```
-
 ## Jobs, results and errors
 
 ### Lifecycle
 
 Every job runs the same way, whatever its type: create it, follow it with `client.jobs.getStatus()` until its `processing_status` is `completed` or `failed`, then download the result with `client.jobs.downloadResult()`. `client.jobs.get()` returns the whole job.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> pending: create
+    pending --> queued
+    queued --> processing
+    processing --> completed
+    processing --> failed
+    completed --> [*]: client.jobs.downloadResult()
+```
 
 `processing_status`: Where the job is in its lifecycle: `pending` (received, being inspected), `queued` (accepted, waiting to be processed), `processing`, `completed` (the result can be downloaded) or `failed` (the job's `error` and `error_code` say why). `completed` and `failed` are final.
 
@@ -290,7 +285,7 @@ Responds with 409 while the job is still processing.
 ### Uploads
 
 Accepted file types: `pdf`, `doc`, `docx`, `odt`, `rtf`, `txt`, `md`, `html`, `xlsx`, `xls`, `pptx`, `jpeg`, `jpg`, `png`, `tiff`, `bmp`, `json`, `xml`.
-A document can have up to 250 pages and 200 MB; longer or larger documents are rejected.
+A document can have up to 250 pages; a longer one is rejected.
 An upload request carries up to 50 MB in total and, for operations that take `files`, up to 25 files; a larger upload fails with `FILE_TOO_LARGE` (HTTP 413).
 
 ### Job fields
@@ -352,6 +347,20 @@ Every job has:
 | `document_types` | list of string, nullable | File type of each uploaded file, in upload order. |
 | `has_extras` | boolean | Whether an extras ZIP can be downloaded. |
 
+`job_type` `validation` adds:
+
+| Field | Type | Description |
+|---|---|---|
+| `input_job_ids` | list of string | The jobs whose results the rules read, in no particular order. |
+| `rules` | list of object | The rules that were evaluated, in their JSON form. |
+
+`job_type` `reconciliation` adds:
+
+| Field | Type | Description |
+|---|---|---|
+| `documents` | list of ReconciliationDocument | The named documents the rules compare, in request order. |
+| `rules` | list of object | The rules that were evaluated, in their JSON form. |
+
 ### Error codes
 
 A failed request raises the error for its HTTP status (see *Errors, retries and timeouts*), and its body's `code` is one of these. A failed job reports the same codes in `error_code`. 5xx errors are temporary: retry later.
@@ -388,6 +397,8 @@ A failed request raises the error for its HTTP status (see *Errors, retries and 
 | `UNAUTHORIZED` | 401 | Authentication is required to perform this action. |
 | `FORBIDDEN` | 403 | You do not have permission to perform this action. |
 | `INSUFFICIENT_CREDITS` | 409 | You do not have enough credits for this operation. |
+| `AUTO_TOP_UP_TARGET_TOO_LOW` | 422 | target_balance must be above threshold (`{threshold}`). |
+| `AUTO_TOP_UP_LIMIT_TOO_LOW` | 422 | monthly_limit must be at least `{minimum}` credits (the minimum purchase). |
 | `UPSTREAM_ERROR` | 502 | A dependency failed to process the request. Please try again later. |
 
 ## Errors, retries and timeouts

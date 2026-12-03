@@ -18,6 +18,8 @@ public readonly record struct ListJobsRequestJobType : IStringEnum
 
     public static readonly ListJobsRequestJobType Custom = new(Values.Custom);
 
+    public static readonly ListJobsRequestJobType Validation = new(Values.Validation);
+
     public ListJobsRequestJobType(string value)
     {
         Value = value;
@@ -123,5 +125,7 @@ public readonly record struct ListJobsRequestJobType : IStringEnum
         public const string Classification = "classification";
 
         public const string Custom = "custom";
+
+        public const string Validation = "validation";
     }
 }

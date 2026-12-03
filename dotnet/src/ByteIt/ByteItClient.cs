@@ -40,7 +40,6 @@ public partial class ByteItClient : IByteItClient
         Jobs = new JobsClient(_client);
         Schemas = new SchemasClient(_client);
         DocumentClasses = new DocumentClassesClient(_client);
-        ApiKeys = new ApiKeysClient(_client);
     }
 
     public IParseJobsClient ParseJobs { get; }
@@ -56,6 +55,4 @@ public partial class ByteItClient : IByteItClient
     public ISchemasClient Schemas { get; }
 
     public IDocumentClassesClient DocumentClasses { get; }
-
-    public IApiKeysClient ApiKeys { get; }
 }

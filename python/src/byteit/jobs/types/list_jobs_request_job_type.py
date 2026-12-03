@@ -3,5 +3,5 @@
 import typing
 
 ListJobsRequestJobType = typing.Union[
-    typing.Literal["parse", "extract", "schema", "classification", "custom"], typing.Any
+    typing.Literal["parse", "extract", "schema", "classification", "custom", "validation"], typing.Any
 ]

@@ -6,13 +6,10 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .api_key_response import ApiKeyResponse
-    from .api_key_summary import ApiKeySummary
     from .classification_class_entry_request import ClassificationClassEntryRequest
     from .classification_job import ClassificationJob
     from .classification_job_type_enum import ClassificationJobTypeEnum
     from .code_enum import CodeEnum
-    from .create_api_key_response import CreateApiKeyResponse
     from .create_classification_job_response import CreateClassificationJobResponse
     from .create_custom_job_response import CreateCustomJobResponse
     from .create_extract_job_response import CreateExtractJobResponse
@@ -26,7 +23,7 @@ if typing.TYPE_CHECKING:
     from .failed_file_response import FailedFileResponse
     from .input_connection_data_request import InputConnectionDataRequest
     from .input_connector_enum import InputConnectorEnum
-    from .job import Job, Job_Classification, Job_Custom, Job_Extract, Job_Parse
+    from .job import Job, Job_Classification, Job_Custom, Job_Extract, Job_Parse, Job_Reconciliation, Job_Validation
     from .output_connection_data_request import OutputConnectionDataRequest
     from .output_connector_enum import OutputConnectorEnum
     from .output_format_enum import OutputFormatEnum
@@ -36,7 +33,6 @@ if typing.TYPE_CHECKING:
     from .processing_options import ProcessingOptions
     from .processing_options_request import ProcessingOptionsRequest
     from .processing_status_enum import ProcessingStatusEnum
-    from .read_api_keys_response import ReadApiKeysResponse
     from .read_document_class_response import ReadDocumentClassResponse
     from .read_document_classes_list_response import ReadDocumentClassesListResponse
     from .read_job_result_not_ready_response import ReadJobResultNotReadyResponse
@@ -44,15 +40,17 @@ if typing.TYPE_CHECKING:
     from .read_jobs_list_response import ReadJobsListResponse
     from .read_saved_schema_response import ReadSavedSchemaResponse
     from .read_saved_schemas_list_response import ReadSavedSchemasListResponse
+    from .reconciliation_document import ReconciliationDocument
+    from .reconciliation_job import ReconciliationJob
+    from .reconciliation_job_contract_job_type_enum import ReconciliationJobContractJobTypeEnum
     from .scope_enum import ScopeEnum
+    from .validation_job import ValidationJob
+    from .validation_job_contract_job_type_enum import ValidationJobContractJobTypeEnum
 _dynamic_imports: typing.Dict[str, str] = {
-    "ApiKeyResponse": ".api_key_response",
-    "ApiKeySummary": ".api_key_summary",
     "ClassificationClassEntryRequest": ".classification_class_entry_request",
     "ClassificationJob": ".classification_job",
     "ClassificationJobTypeEnum": ".classification_job_type_enum",
     "CodeEnum": ".code_enum",
-    "CreateApiKeyResponse": ".create_api_key_response",
     "CreateClassificationJobResponse": ".create_classification_job_response",
     "CreateCustomJobResponse": ".create_custom_job_response",
     "CreateExtractJobResponse": ".create_extract_job_response",
@@ -71,6 +69,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Job_Custom": ".job",
     "Job_Extract": ".job",
     "Job_Parse": ".job",
+    "Job_Reconciliation": ".job",
+    "Job_Validation": ".job",
     "OutputConnectionDataRequest": ".output_connection_data_request",
     "OutputConnectorEnum": ".output_connector_enum",
     "OutputFormatEnum": ".output_format_enum",
@@ -80,7 +80,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ProcessingOptions": ".processing_options",
     "ProcessingOptionsRequest": ".processing_options_request",
     "ProcessingStatusEnum": ".processing_status_enum",
-    "ReadApiKeysResponse": ".read_api_keys_response",
     "ReadDocumentClassResponse": ".read_document_class_response",
     "ReadDocumentClassesListResponse": ".read_document_classes_list_response",
     "ReadJobResultNotReadyResponse": ".read_job_result_not_ready_response",
@@ -88,7 +87,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ReadJobsListResponse": ".read_jobs_list_response",
     "ReadSavedSchemaResponse": ".read_saved_schema_response",
     "ReadSavedSchemasListResponse": ".read_saved_schemas_list_response",
+    "ReconciliationDocument": ".reconciliation_document",
+    "ReconciliationJob": ".reconciliation_job",
+    "ReconciliationJobContractJobTypeEnum": ".reconciliation_job_contract_job_type_enum",
     "ScopeEnum": ".scope_enum",
+    "ValidationJob": ".validation_job",
+    "ValidationJobContractJobTypeEnum": ".validation_job_contract_job_type_enum",
 }
 
 
@@ -114,13 +118,10 @@ def __dir__():
 
 
 __all__ = [
-    "ApiKeyResponse",
-    "ApiKeySummary",
     "ClassificationClassEntryRequest",
     "ClassificationJob",
     "ClassificationJobTypeEnum",
     "CodeEnum",
-    "CreateApiKeyResponse",
     "CreateClassificationJobResponse",
     "CreateCustomJobResponse",
     "CreateExtractJobResponse",
@@ -139,6 +140,8 @@ __all__ = [
     "Job_Custom",
     "Job_Extract",
     "Job_Parse",
+    "Job_Reconciliation",
+    "Job_Validation",
     "OutputConnectionDataRequest",
     "OutputConnectorEnum",
     "OutputFormatEnum",
@@ -148,7 +151,6 @@ __all__ = [
     "ProcessingOptions",
     "ProcessingOptionsRequest",
     "ProcessingStatusEnum",
-    "ReadApiKeysResponse",
     "ReadDocumentClassResponse",
     "ReadDocumentClassesListResponse",
     "ReadJobResultNotReadyResponse",
@@ -156,5 +158,10 @@ __all__ = [
     "ReadJobsListResponse",
     "ReadSavedSchemaResponse",
     "ReadSavedSchemasListResponse",
+    "ReconciliationDocument",
+    "ReconciliationJob",
+    "ReconciliationJobContractJobTypeEnum",
     "ScopeEnum",
+    "ValidationJob",
+    "ValidationJobContractJobTypeEnum",
 ]

@@ -55,6 +55,24 @@ public record Job
     }
 
     /// <summary>
+    /// Create an instance of Job with <see cref="Job.Validation"/>.
+    /// </summary>
+    public Job(Job.Validation value)
+    {
+        JobType = "validation";
+        Value = value.Value;
+    }
+
+    /// <summary>
+    /// Create an instance of Job with <see cref="Job.Reconciliation"/>.
+    /// </summary>
+    public Job(Job.Reconciliation value)
+    {
+        JobType = "reconciliation";
+        Value = value.Value;
+    }
+
+    /// <summary>
     /// Discriminant value
     /// </summary>
     [JsonPropertyName("job_type")]
@@ -84,6 +102,16 @@ public record Job
     /// Returns true if <see cref="JobType"/> is "custom"
     /// </summary>
     public bool IsCustom => JobType == "custom";
+
+    /// <summary>
+    /// Returns true if <see cref="JobType"/> is "validation"
+    /// </summary>
+    public bool IsValidation => JobType == "validation";
+
+    /// <summary>
+    /// Returns true if <see cref="JobType"/> is "reconciliation"
+    /// </summary>
+    public bool IsReconciliation => JobType == "reconciliation";
 
     /// <summary>
     /// Returns the value as a <see cref="ByteIt.ParseJob"/> if <see cref="JobType"/> is 'parse', otherwise throws an exception.
@@ -121,11 +149,31 @@ public record Job
             ? (ByteIt.CustomJob)Value!
             : throw new global::System.Exception("Job.JobType is not 'custom'");
 
+    /// <summary>
+    /// Returns the value as a <see cref="ByteIt.ValidationJob"/> if <see cref="JobType"/> is 'validation', otherwise throws an exception.
+    /// </summary>
+    /// <exception cref="Exception">Thrown when <see cref="JobType"/> is not 'validation'.</exception>
+    public ByteIt.ValidationJob AsValidation() =>
+        IsValidation
+            ? (ByteIt.ValidationJob)Value!
+            : throw new global::System.Exception("Job.JobType is not 'validation'");
+
+    /// <summary>
+    /// Returns the value as a <see cref="ByteIt.ReconciliationJob"/> if <see cref="JobType"/> is 'reconciliation', otherwise throws an exception.
+    /// </summary>
+    /// <exception cref="Exception">Thrown when <see cref="JobType"/> is not 'reconciliation'.</exception>
+    public ByteIt.ReconciliationJob AsReconciliation() =>
+        IsReconciliation
+            ? (ByteIt.ReconciliationJob)Value!
+            : throw new global::System.Exception("Job.JobType is not 'reconciliation'");
+
     public T Match<T>(
         Func<ByteIt.ParseJob, T> onParse,
         Func<ByteIt.ExtractJob, T> onExtract,
         Func<ByteIt.ClassificationJob, T> onClassification,
         Func<ByteIt.CustomJob, T> onCustom,
+        Func<ByteIt.ValidationJob, T> onValidation,
+        Func<ByteIt.ReconciliationJob, T> onReconciliation,
         Func<string, object?, T> onUnknown_
     )
     {
@@ -135,6 +183,8 @@ public record Job
             "extract" => onExtract(AsExtract()),
             "classification" => onClassification(AsClassification()),
             "custom" => onCustom(AsCustom()),
+            "validation" => onValidation(AsValidation()),
+            "reconciliation" => onReconciliation(AsReconciliation()),
             _ => onUnknown_(JobType, Value),
         };
     }
@@ -144,6 +194,8 @@ public record Job
         Action<ByteIt.ExtractJob> onExtract,
         Action<ByteIt.ClassificationJob> onClassification,
         Action<ByteIt.CustomJob> onCustom,
+        Action<ByteIt.ValidationJob> onValidation,
+        Action<ByteIt.ReconciliationJob> onReconciliation,
         Action<string, object?> onUnknown_
     )
     {
@@ -160,6 +212,12 @@ public record Job
                 break;
             case "custom":
                 onCustom(AsCustom());
+                break;
+            case "validation":
+                onValidation(AsValidation());
+                break;
+            case "reconciliation":
+                onReconciliation(AsReconciliation());
                 break;
             default:
                 onUnknown_(JobType, Value);
@@ -223,6 +281,34 @@ public record Job
         return false;
     }
 
+    /// <summary>
+    /// Attempts to cast the value to a <see cref="ByteIt.ValidationJob"/> and returns true if successful.
+    /// </summary>
+    public bool TryAsValidation(out ByteIt.ValidationJob? value)
+    {
+        if (JobType == "validation")
+        {
+            value = (ByteIt.ValidationJob)Value!;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
+    /// <summary>
+    /// Attempts to cast the value to a <see cref="ByteIt.ReconciliationJob"/> and returns true if successful.
+    /// </summary>
+    public bool TryAsReconciliation(out ByteIt.ReconciliationJob? value)
+    {
+        if (JobType == "reconciliation")
+        {
+            value = (ByteIt.ReconciliationJob)Value!;
+            return true;
+        }
+        value = null;
+        return false;
+    }
+
     public override string ToString() => JsonUtils.Serialize(this);
 
     public static implicit operator Job(Job.Parse value) => new(value);
@@ -232,6 +318,10 @@ public record Job
     public static implicit operator Job(Job.Classification value) => new(value);
 
     public static implicit operator Job(Job.Custom value) => new(value);
+
+    public static implicit operator Job(Job.Validation value) => new(value);
+
+    public static implicit operator Job(Job.Reconciliation value) => new(value);
 
     [Serializable]
     internal sealed class JsonConverter : JsonConverter<Job>
@@ -266,6 +356,12 @@ public record Job
                 discriminatorElement.GetString()
                 ?? throw new JsonException("Discriminator property 'job_type' is null");
 
+            // Strip the discriminant property to prevent it from leaking into AdditionalProperties
+            var jsonObject = System.Text.Json.Nodes.JsonObject.Create(json);
+            jsonObject?.Remove("job_type");
+            var jsonWithoutDiscriminator =
+                jsonObject != null ? JsonSerializer.SerializeToElement(jsonObject, options) : json;
+
             var value = discriminator switch
             {
                 "parse" => json.Deserialize<ByteIt.ParseJob?>(options)
@@ -276,6 +372,11 @@ public record Job
                     ?? throw new JsonException("Failed to deserialize ByteIt.ClassificationJob"),
                 "custom" => json.Deserialize<ByteIt.CustomJob?>(options)
                     ?? throw new JsonException("Failed to deserialize ByteIt.CustomJob"),
+                "validation" => jsonWithoutDiscriminator.Deserialize<ByteIt.ValidationJob?>(options)
+                    ?? throw new JsonException("Failed to deserialize ByteIt.ValidationJob"),
+                "reconciliation" => jsonWithoutDiscriminator.Deserialize<ByteIt.ReconciliationJob?>(
+                    options
+                ) ?? throw new JsonException("Failed to deserialize ByteIt.ReconciliationJob"),
                 _ => json.Deserialize<object?>(options),
             };
             return new Job(discriminator, value);
@@ -290,6 +391,8 @@ public record Job
                     "extract" => JsonSerializer.SerializeToNode(value.Value, options),
                     "classification" => JsonSerializer.SerializeToNode(value.Value, options),
                     "custom" => JsonSerializer.SerializeToNode(value.Value, options),
+                    "validation" => JsonSerializer.SerializeToNode(value.Value, options),
+                    "reconciliation" => JsonSerializer.SerializeToNode(value.Value, options),
                     _ => JsonSerializer.SerializeToNode(value.Value, options),
                 } ?? new JsonObject();
             json["job_type"] = value.JobType;
@@ -389,5 +492,42 @@ public record Job
         public override string ToString() => Value.ToString() ?? "null";
 
         public static implicit operator Job.Custom(ByteIt.CustomJob value) => new(value);
+    }
+
+    /// <summary>
+    /// Discriminated union type for validation
+    /// </summary>
+    [Serializable]
+    public struct Validation
+    {
+        public Validation(ByteIt.ValidationJob value)
+        {
+            Value = value;
+        }
+
+        internal ByteIt.ValidationJob Value { get; set; }
+
+        public override string ToString() => Value.ToString() ?? "null";
+
+        public static implicit operator Job.Validation(ByteIt.ValidationJob value) => new(value);
+    }
+
+    /// <summary>
+    /// Discriminated union type for reconciliation
+    /// </summary>
+    [Serializable]
+    public struct Reconciliation
+    {
+        public Reconciliation(ByteIt.ReconciliationJob value)
+        {
+            Value = value;
+        }
+
+        internal ByteIt.ReconciliationJob Value { get; set; }
+
+        public override string ToString() => Value.ToString() ?? "null";
+
+        public static implicit operator Job.Reconciliation(ByteIt.ReconciliationJob value) =>
+            new(value);
     }
 }

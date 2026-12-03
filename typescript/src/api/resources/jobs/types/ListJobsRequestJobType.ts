@@ -6,5 +6,6 @@ export const ListJobsRequestJobType = {
     Schema: "schema",
     Classification: "classification",
     Custom: "custom",
+    Validation: "validation",
 } as const;
 export type ListJobsRequestJobType = (typeof ListJobsRequestJobType)[keyof typeof ListJobsRequestJobType];

@@ -3,6 +3,8 @@
 export const CodeEnum = {
     ArchiveEmpty: "ARCHIVE_EMPTY",
     ArchiveInvalid: "ARCHIVE_INVALID",
+    AutoTopUpLimitTooLow: "AUTO_TOP_UP_LIMIT_TOO_LOW",
+    AutoTopUpTargetTooLow: "AUTO_TOP_UP_TARGET_TOO_LOW",
     EmptyModelResponse: "EMPTY_MODEL_RESPONSE",
     ExtractJobNotFound: "EXTRACT_JOB_NOT_FOUND",
     FileTooLarge: "FILE_TOO_LARGE",

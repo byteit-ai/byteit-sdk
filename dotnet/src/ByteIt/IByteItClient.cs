@@ -9,5 +9,4 @@ public partial interface IByteItClient
     public IJobsClient Jobs { get; }
     public ISchemasClient Schemas { get; }
     public IDocumentClassesClient DocumentClasses { get; }
-    public IApiKeysClient ApiKeys { get; }
 }

@@ -10,8 +10,9 @@ name: Release
 # tag does not exist yet and CHANGELOG.md has a dated section for it. The
 # release notes cover every version since the last published one.
 #
-# Only the Python package goes to a registry (PyPI), through PyPI Trusted
-# Publishing: no token is stored. Every release is tagged `vX.Y.Z`.
+# The Python package goes to PyPI and the TypeScript package to npm, both
+# through Trusted Publishing: no token is stored. C# is released as source.
+# Every release is tagged `vX.Y.Z`.
 on:
   workflow_dispatch:
     inputs:
@@ -88,8 +89,41 @@ jobs:
         with:
           skip-existing: true
 
+  publish-npm:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: typescript/package.json
+      # Node 24 ships an npm that supports Trusted Publishing.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Build and publish to npm
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          # A rerun after a partial release skips what is already published.
+          if [ "$(npm view "@byteit/sdk@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "::notice::@byteit/sdk@$VERSION is already on npm."
+            exit 0
+          fi
+          pnpm install
+          pnpm build
+          npm publish --access public
+
   tag:
-    needs: [build, publish]
+    needs: [build, publish, publish-npm]
     runs-on: ubuntu-latest
     permissions:
       contents: write

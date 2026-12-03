@@ -6,6 +6,8 @@ CodeEnum = typing.Union[
     typing.Literal[
         "ARCHIVE_EMPTY",
         "ARCHIVE_INVALID",
+        "AUTO_TOP_UP_LIMIT_TOO_LOW",
+        "AUTO_TOP_UP_TARGET_TOO_LOW",
         "EMPTY_MODEL_RESPONSE",
         "EXTRACT_JOB_NOT_FOUND",
         "FILE_TOO_LARGE",

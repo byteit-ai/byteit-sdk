@@ -9,6 +9,39 @@ a **major** release may remove or rename something, a **minor** release only
 adds, and a **patch** release only fixes. Anything scheduled for removal is
 marked deprecated for at least one minor release first.
 
+## [2.1.0] - 2026-12-02
+
+### Added
+- TypeScript: the SDK is on npm: `npm install @byteit/sdk`.
+- Python: the `byteit` command runs every API operation from a shell
+  (`byteit create-parse-job --file invoice.pdf`, `byteit wait --id <job>`),
+  with the same API key. It retries only rate-limited (429) requests, after the
+  wait the API asks for.
+- MCP server at `https://mcp.byteit.ai` for AI assistants: the same operations
+  as tools, authenticated with an API key. Tools that create or change data are
+  limited to 10 calls a minute per account.
+- Jobs: listing, reading and downloading jobs can return validation jobs
+  (`job_type: "validation"`) and reconciliation jobs
+  (`job_type: "reconciliation"`), and listing can filter on them. The SDKs
+  can't create them yet.
+- New error codes, reserved for validation and reconciliation jobs, saved
+  rulesets and Studio features. No SDK operation raises them yet.
+
+### Changed
+- New API keys start with `byteit_`, so secret scanners can recognise a leaked
+  key. Keys created before keep working.
+- Python: upgrade the SDK before validation or reconciliation jobs exist in your
+  account. An older version fails `jobs.list()` and `jobs.get()` when they
+  return one. TypeScript and C# don't fail at runtime but type it as another job.
+- README: the API reference link points to https://docs.byteit.ai.
+
+### Removed
+- **Breaking:** `api_keys.create`, `api_keys.list` and `api_keys.delete`. API
+  keys are managed in ByteIt Studio only (Settings → API keys), and an API key
+  can no longer create, list or revoke keys. Existing keys keep working. A new
+  key lasts five years unless a shorter expiry is chosen, and Studio shows when
+  each key was last used.
+
 ## [2.0.0] - 2026-10-30
 
 ### Added

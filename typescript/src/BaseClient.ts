@@ -65,8 +65,8 @@ export function normalizeClientOptions<T extends BaseClientOptions = BaseClientO
         {
             "X-ByteIt-Language": "JavaScript",
             "X-ByteIt-SDK-Name": "@byteit/sdk",
-            "X-ByteIt-SDK-Version": "2.0.0",
-            "User-Agent": "@byteit/sdk/2.0.0",
+            "X-ByteIt-SDK-Version": "2.1.0",
+            "User-Agent": "@byteit/sdk/2.1.0",
             "X-ByteIt-Runtime": core.RUNTIME.type,
             "X-ByteIt-Runtime-Version": core.RUNTIME.version,
         },

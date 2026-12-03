@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <PackageId>ByteIt</PackageId>
     <Authors>ByteIT GmbH</Authors>
     <Company>ByteIT GmbH</Company>

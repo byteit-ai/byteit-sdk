@@ -2,7 +2,13 @@
 
 import type * as ByteIt from "../index.js";
 
-export type Job = ByteIt.Job.Parse | ByteIt.Job.Extract | ByteIt.Job.Classification | ByteIt.Job.Custom;
+export type Job =
+    | ByteIt.Job.Parse
+    | ByteIt.Job.Extract
+    | ByteIt.Job.Classification
+    | ByteIt.Job.Custom
+    | ByteIt.Job.Validation
+    | ByteIt.Job.Reconciliation;
 
 export namespace Job {
     export interface Parse extends ByteIt.ParseJob {
@@ -19,5 +25,13 @@ export namespace Job {
 
     export interface Custom extends ByteIt.CustomJob {
         job_type: "custom";
+    }
+
+    export interface Validation extends ByteIt.ValidationJob {
+        job_type: "validation";
+    }
+
+    export interface Reconciliation extends ByteIt.ReconciliationJob {
+        job_type: "reconciliation";
     }
 }

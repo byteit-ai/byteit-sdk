@@ -1,6 +1,5 @@
 // This file was auto-generated from the ByteIt API definition.
 
-import { ApiKeysClient } from "./api/resources/apiKeys/client/Client.js";
 import { ClassificationJobsClient } from "./api/resources/classificationJobs/client/Client.js";
 import { CustomJobsClient } from "./api/resources/customJobs/client/Client.js";
 import { DocumentClassesClient } from "./api/resources/documentClasses/client/Client.js";
@@ -27,7 +26,6 @@ export class ByteItClient {
     protected _jobs: JobsClient | undefined;
     protected _schemas: SchemasClient | undefined;
     protected _documentClasses: DocumentClassesClient | undefined;
-    protected _apiKeys: ApiKeysClient | undefined;
 
     constructor(options: ByteItClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
@@ -59,10 +57,6 @@ export class ByteItClient {
 
     public get documentClasses(): DocumentClassesClient {
         return (this._documentClasses ??= new DocumentClassesClient(this._options));
-    }
-
-    public get apiKeys(): ApiKeysClient {
-        return (this._apiKeys ??= new ApiKeysClient(this._options));
     }
 
     /**

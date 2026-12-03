@@ -1,5 +1,3 @@
-export * from "./apiKeys/client/requests/index.js";
-export * as apiKeys from "./apiKeys/index.js";
 export * from "./classificationJobs/client/requests/index.js";
 export * as classificationJobs from "./classificationJobs/index.js";
 export * from "./customJobs/client/requests/index.js";

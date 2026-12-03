@@ -33,12 +33,12 @@ class BaseClientWrapper:
         import platform
 
         headers: typing.Dict[str, str] = {
-            "User-Agent": "byteit/2.0.0",
+            "User-Agent": "byteit/2.1.0",
             "X-ByteIt-Language": "Python",
             "X-ByteIt-Runtime": f"python/{platform.python_version()}",
             "X-ByteIt-Platform": f"{platform.system().lower()}/{platform.release()}",
             "X-ByteIt-SDK-Name": "byteit",
-            "X-ByteIt-SDK-Version": "2.0.0",
+            "X-ByteIt-SDK-Version": "2.1.0",
             **(self.get_custom_headers() or {}),
         }
         headers["X-API-Key"] = self.api_key

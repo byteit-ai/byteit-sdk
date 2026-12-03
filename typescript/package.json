@@ -1,6 +1,6 @@
 {
     "name": "@byteit/sdk",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "private": false,
     "type": "commonjs",
     "main": "./dist/cjs/index.js",
@@ -94,17 +94,6 @@
                 "default": "./dist/cjs/api/resources/documentClasses/exports.js"
             },
             "default": "./dist/cjs/api/resources/documentClasses/exports.js"
-        },
-        "./apiKeys": {
-            "import": {
-                "types": "./dist/esm/api/resources/apiKeys/exports.d.mts",
-                "default": "./dist/esm/api/resources/apiKeys/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/api/resources/apiKeys/exports.d.ts",
-                "default": "./dist/cjs/api/resources/apiKeys/exports.js"
-            },
-            "default": "./dist/cjs/api/resources/apiKeys/exports.js"
         },
         "./package.json": "./package.json"
     },

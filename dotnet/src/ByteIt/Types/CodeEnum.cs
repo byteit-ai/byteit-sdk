@@ -12,6 +12,10 @@ public readonly record struct CodeEnum : IStringEnum
 
     public static readonly CodeEnum ArchiveInvalid = new(Values.ArchiveInvalid);
 
+    public static readonly CodeEnum AutoTopUpLimitTooLow = new(Values.AutoTopUpLimitTooLow);
+
+    public static readonly CodeEnum AutoTopUpTargetTooLow = new(Values.AutoTopUpTargetTooLow);
+
     public static readonly CodeEnum EmptyModelResponse = new(Values.EmptyModelResponse);
 
     public static readonly CodeEnum ExtractJobNotFound = new(Values.ExtractJobNotFound);
@@ -167,6 +171,10 @@ public readonly record struct CodeEnum : IStringEnum
         public const string ArchiveEmpty = "ARCHIVE_EMPTY";
 
         public const string ArchiveInvalid = "ARCHIVE_INVALID";
+
+        public const string AutoTopUpLimitTooLow = "AUTO_TOP_UP_LIMIT_TOO_LOW";
+
+        public const string AutoTopUpTargetTooLow = "AUTO_TOP_UP_TARGET_TOO_LOW";
 
         public const string EmptyModelResponse = "EMPTY_MODEL_RESPONSE";
 

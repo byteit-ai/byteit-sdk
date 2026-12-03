@@ -7,13 +7,10 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .types import (
-        ApiKeyResponse,
-        ApiKeySummary,
         ClassificationClassEntryRequest,
         ClassificationJob,
         ClassificationJobTypeEnum,
         CodeEnum,
-        CreateApiKeyResponse,
         CreateClassificationJobResponse,
         CreateCustomJobResponse,
         CreateExtractJobResponse,
@@ -32,6 +29,8 @@ if typing.TYPE_CHECKING:
         Job_Custom,
         Job_Extract,
         Job_Parse,
+        Job_Reconciliation,
+        Job_Validation,
         OutputConnectionDataRequest,
         OutputConnectorEnum,
         OutputFormatEnum,
@@ -41,7 +40,6 @@ if typing.TYPE_CHECKING:
         ProcessingOptions,
         ProcessingOptionsRequest,
         ProcessingStatusEnum,
-        ReadApiKeysResponse,
         ReadDocumentClassResponse,
         ReadDocumentClassesListResponse,
         ReadJobResultNotReadyResponse,
@@ -49,7 +47,12 @@ if typing.TYPE_CHECKING:
         ReadJobsListResponse,
         ReadSavedSchemaResponse,
         ReadSavedSchemasListResponse,
+        ReconciliationDocument,
+        ReconciliationJob,
+        ReconciliationJobContractJobTypeEnum,
         ScopeEnum,
+        ValidationJob,
+        ValidationJobContractJobTypeEnum,
     )
     from .errors import (
         BadRequestError,
@@ -63,7 +66,7 @@ if typing.TYPE_CHECKING:
         UnauthorizedError,
         UnprocessableEntityError,
     )
-    from . import api_keys, classification_jobs, custom_jobs, document_classes, extract_jobs, jobs, parse_jobs, schemas
+    from . import classification_jobs, custom_jobs, document_classes, extract_jobs, jobs, parse_jobs, schemas
     from ._default_clients import DefaultAioHttpClient, DefaultAsyncHttpxClient
     from .client import AsyncByteIt, ByteIt
     from .environment import ByteItEnvironment
@@ -71,8 +74,6 @@ if typing.TYPE_CHECKING:
     from .jobs import DownloadResultJobsRequestOutputFormat, ListJobsRequestJobType
     from .version import __version__
 _dynamic_imports: typing.Dict[str, str] = {
-    "ApiKeyResponse": ".types",
-    "ApiKeySummary": ".types",
     "AsyncByteIt": ".client",
     "BadRequestError": ".errors",
     "ByteIt": ".client",
@@ -83,7 +84,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CodeEnum": ".types",
     "ConflictError": ".errors",
     "ContentTooLargeError": ".errors",
-    "CreateApiKeyResponse": ".types",
     "CreateClassificationJobResponse": ".types",
     "CreateCustomJobResponse": ".types",
     "CreateExtractJobResponse": ".types",
@@ -109,6 +109,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Job_Custom": ".types",
     "Job_Extract": ".types",
     "Job_Parse": ".types",
+    "Job_Reconciliation": ".types",
+    "Job_Validation": ".types",
     "ListJobsRequestJobType": ".jobs",
     "NotFoundError": ".errors",
     "OutputConnectionDataRequest": ".types",
@@ -120,7 +122,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ProcessingOptions": ".types",
     "ProcessingOptionsRequest": ".types",
     "ProcessingStatusEnum": ".types",
-    "ReadApiKeysResponse": ".types",
     "ReadDocumentClassResponse": ".types",
     "ReadDocumentClassesListResponse": ".types",
     "ReadJobResultNotReadyResponse": ".types",
@@ -128,12 +129,16 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ReadJobsListResponse": ".types",
     "ReadSavedSchemaResponse": ".types",
     "ReadSavedSchemasListResponse": ".types",
+    "ReconciliationDocument": ".types",
+    "ReconciliationJob": ".types",
+    "ReconciliationJobContractJobTypeEnum": ".types",
     "ScopeEnum": ".types",
     "TooManyRequestsError": ".errors",
     "UnauthorizedError": ".errors",
     "UnprocessableEntityError": ".errors",
+    "ValidationJob": ".types",
+    "ValidationJobContractJobTypeEnum": ".types",
     "__version__": ".version",
-    "api_keys": ".api_keys",
     "classification_jobs": ".classification_jobs",
     "custom_jobs": ".custom_jobs",
     "document_classes": ".document_classes",
@@ -166,8 +171,6 @@ def __dir__():
 
 
 __all__ = [
-    "ApiKeyResponse",
-    "ApiKeySummary",
     "AsyncByteIt",
     "BadRequestError",
     "ByteIt",
@@ -178,7 +181,6 @@ __all__ = [
     "CodeEnum",
     "ConflictError",
     "ContentTooLargeError",
-    "CreateApiKeyResponse",
     "CreateClassificationJobResponse",
     "CreateCustomJobResponse",
     "CreateExtractJobResponse",
@@ -204,6 +206,8 @@ __all__ = [
     "Job_Custom",
     "Job_Extract",
     "Job_Parse",
+    "Job_Reconciliation",
+    "Job_Validation",
     "ListJobsRequestJobType",
     "NotFoundError",
     "OutputConnectionDataRequest",
@@ -215,7 +219,6 @@ __all__ = [
     "ProcessingOptions",
     "ProcessingOptionsRequest",
     "ProcessingStatusEnum",
-    "ReadApiKeysResponse",
     "ReadDocumentClassResponse",
     "ReadDocumentClassesListResponse",
     "ReadJobResultNotReadyResponse",
@@ -223,12 +226,16 @@ __all__ = [
     "ReadJobsListResponse",
     "ReadSavedSchemaResponse",
     "ReadSavedSchemasListResponse",
+    "ReconciliationDocument",
+    "ReconciliationJob",
+    "ReconciliationJobContractJobTypeEnum",
     "ScopeEnum",
     "TooManyRequestsError",
     "UnauthorizedError",
     "UnprocessableEntityError",
+    "ValidationJob",
+    "ValidationJobContractJobTypeEnum",
     "__version__",
-    "api_keys",
     "classification_jobs",
     "custom_jobs",
     "document_classes",

@@ -2,9 +2,12 @@
 name = "byteit"
 dynamic = ["version"]
 
+[project.scripts]
+byteit = "byteit.cli:main"
+
 [tool.poetry]
 name = "byteit"
-version = "2.0.0"
+version = "2.1.0"
 description = "Official ByteIt SDK: parse, extract, classify and process documents."
 readme = "README.md"
 authors = ["ByteIT GmbH <support@byteit.ai>"]

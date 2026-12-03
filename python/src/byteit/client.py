@@ -10,7 +10,6 @@ from .core.logging import LogConfig, Logger
 from .environment import ByteItEnvironment
 
 if typing.TYPE_CHECKING:
-    from .api_keys.client import ApiKeysClient, AsyncApiKeysClient
     from .classification_jobs.client import AsyncClassificationJobsClient, ClassificationJobsClient
     from .custom_jobs.client import AsyncCustomJobsClient, CustomJobsClient
     from .document_classes.client import AsyncDocumentClassesClient, DocumentClassesClient
@@ -111,7 +110,6 @@ class ByteIt:
         self._jobs: typing.Optional[JobsClient] = None
         self._schemas: typing.Optional[SchemasClient] = None
         self._document_classes: typing.Optional[DocumentClassesClient] = None
-        self._api_keys: typing.Optional[ApiKeysClient] = None
 
     @property
     def parse_jobs(self):
@@ -168,14 +166,6 @@ class ByteIt:
 
             self._document_classes = DocumentClassesClient(client_wrapper=self._client_wrapper)
         return self._document_classes
-
-    @property
-    def api_keys(self):
-        if self._api_keys is None:
-            from .api_keys.client import ApiKeysClient  # noqa: E402
-
-            self._api_keys = ApiKeysClient(client_wrapper=self._client_wrapper)
-        return self._api_keys
 
 
 def _make_default_async_client(
@@ -285,7 +275,6 @@ class AsyncByteIt:
         self._jobs: typing.Optional[AsyncJobsClient] = None
         self._schemas: typing.Optional[AsyncSchemasClient] = None
         self._document_classes: typing.Optional[AsyncDocumentClassesClient] = None
-        self._api_keys: typing.Optional[AsyncApiKeysClient] = None
 
     @property
     def parse_jobs(self):
@@ -342,14 +331,6 @@ class AsyncByteIt:
 
             self._document_classes = AsyncDocumentClassesClient(client_wrapper=self._client_wrapper)
         return self._document_classes
-
-    @property
-    def api_keys(self):
-        if self._api_keys is None:
-            from .api_keys.client import AsyncApiKeysClient  # noqa: E402
-
-            self._api_keys = AsyncApiKeysClient(client_wrapper=self._client_wrapper)
-        return self._api_keys
 
 
 def _get_base_url(*, base_url: typing.Optional[str] = None, environment: ByteItEnvironment) -> str:

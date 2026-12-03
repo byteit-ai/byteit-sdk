@@ -4,6 +4,18 @@
 
 The official ByteIt SDK: parse documents, extract structured data with a JSON schema, classify and split documents, and track every job — with typed models, typed errors, automatic retries and timeouts.
 
+## Contents
+
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Extract structured data](#extract-structured-data)
+- [Command line](#command-line)
+- [Endpoints](#endpoints)
+- [Jobs, results and errors](#jobs-results-and-errors)
+- [Errors, retries and timeouts](#errors-retries-and-timeouts)
+- [Migrating from 1.x](#migrating-from-1x)
+- [Contributing](#contributing)
+
 ## Installation
 
 ```sh
@@ -12,21 +24,19 @@ pip install byteit
 
 ## Quick start
 
-Every job runs the same way: create it with its type's `create(...)`,
-poll `client.jobs.get_status` until it is `completed` or `failed`, then
-download the result with `client.jobs.download_result`. `client.jobs`
-works on any job, whatever its type.
+Three steps, the same for every job type: **send** the document,
+**wait** for the job, **download** the result.
 
 ```python
 import time
 
-from byteit import ByteIt, ExtractionSchema
-from pydantic import Field
+from byteit import ByteIt
 
 client = ByteIt(api_key="YOUR_API_KEY")
 
 
 def wait_until_done(job_id: str) -> None:
+    """Poll the job until it is completed; raise if it failed."""
     status = client.jobs.get_status(id=job_id)
     while status.processing_status not in ("completed", "failed"):
         time.sleep(2)
@@ -35,30 +45,153 @@ def wait_until_done(job_id: str) -> None:
         raise RuntimeError(f"Job {job_id} failed: {status.message}")
 
 
-# Parse a document.
+# 1. Send the document.
 with open("invoice.pdf", "rb") as file:
     parse_job = client.parse_jobs.create(file=file).parse_job
-assert parse_job is not None  # one `file` gives `parse_job`; `files` give `parse_jobs`
+
+# 2. Wait for the job.
 wait_until_done(parse_job.job_id)
-text = b"".join(client.jobs.download_result(id=parse_job.job_id))
+
+# 3. Download the result (text by default; see `output_format`).
+text = b"".join(client.jobs.download_result(id=parse_job.job_id)).decode()
+print(text)
+```
+
+> [!TIP]
+> One `file` gives `parse_job`; several `files` give `parse_jobs`, one
+> job per file. A `file` can be an open file, `bytes` or a
+> `(filename, bytes)` tuple. `AsyncByteIt` has the same methods for
+> asyncio (`await client.jobs.get_status(id=...)`).
+
+## Extract structured data
+
+Describe the data you want as a class and ByteIt fills it from the
+document. Classes can **nest** (an address inside a company inside an
+invoice) and fields can be **lists** of objects (one entry per invoice
+line).
+
+```python
+import json
+
+from byteit import ExtractionSchema
+from pydantic import Field
 
 
-# Extract fields from it with a schema.
+class Address(ExtractionSchema):
+    street: str | None = Field(default=None, description="Street and number")
+    city: str | None = Field(default=None, description="City")
+    country: str | None = Field(default=None, description="Country, ISO 3166 code")
+
+
+class Company(ExtractionSchema):
+    name: str | None = Field(default=None, description="Legal name")
+    vat_id: str | None = Field(default=None, description="VAT number")
+    address: Address | None = Field(default=None, description="Postal address")
+
+
+class LineItem(ExtractionSchema):
+    description: str | None = Field(default=None, description="What was sold")
+    quantity: float | None = Field(default=None, description="Number of units")
+    unit_price: float | None = Field(default=None, description="Price per unit")
+
+
 class Invoice(ExtractionSchema):
     number: str | None = Field(default=None, description="Invoice number")
-    total: str | None = Field(default=None, description="Total amount due")
+    issue_date: str | None = Field(default=None, description="Issue date, YYYY-MM-DD")
+    seller: Company | None = Field(default=None, description="Who issued the invoice")
+    buyer: Company | None = Field(default=None, description="Who pays it")
+    items: list[LineItem] = Field(default_factory=list, description="One per line")
+    total: float | None = Field(default=None, description="Total amount due")
+    currency: str | None = Field(default=None, description="ISO 4217 code")
 
 
+# Extract from the parse job of the Quick start.
 extract_job = client.extract_jobs.create(
     parse_job_id=parse_job.job_id, schema=Invoice.build_api_schema()
 ).extract_job
 wait_until_done(extract_job.job_id)
-data = b"".join(client.jobs.download_result(id=extract_job.job_id))  # JSON bytes
+
+# The result is JSON in the shape of your class: read it back typed.
+data = json.loads(b"".join(client.jobs.download_result(id=extract_job.job_id)))
+invoice = Invoice.model_validate(data)
+print(invoice.seller.address.city, invoice.total)  # Berlin 1180.0
 ```
 
-`AsyncByteIt` has the same methods for asyncio
-(`await client.jobs.get_status(id=...)`). A `file` can be an open file,
-`bytes` or a `(filename, bytes)` tuple.
+<details>
+<summary>Example result</summary>
+
+```json
+{
+  "number": "INV-2026-0042",
+  "issue_date": "2026-11-02",
+  "seller": {
+    "name": "Acme GmbH",
+    "vat_id": "DE123456789",
+    "address": { "street": "Hauptstr. 1", "city": "Berlin", "country": "DE" }
+  },
+  "buyer": {
+    "name": "Globex Ltd",
+    "vat_id": null,
+    "address": { "street": "1 King St", "city": "London", "country": "GB" }
+  },
+  "items": [
+    { "description": "Consulting", "quantity": 10, "unit_price": 95.0 },
+    { "description": "Travel", "quantity": 1, "unit_price": 230.0 }
+  ],
+  "total": 1180.0,
+  "currency": "EUR"
+}
+```
+
+</details>
+
+**Tips for good results**
+
+| Do | Why |
+|---|---|
+| Make every field optional (`str \| None = None`) | A value missing from the document comes back as `null` instead of a guess. |
+| Write a clear `description` | It is what ByteIt reads to find the value: say the format you want (`YYYY-MM-DD`, ISO codes). |
+| Use a list of objects for repeated rows | Line items, people, periods: one object per row keeps the fields of a row together. |
+| Reuse a schema | Save it once with `client.schemas.create(name=..., schema_json=Invoice.build_api_schema())`. |
+
+`Invoice.build_api_schema()` is a plain JSON Schema dict. Save it with
+`json.dump` to use the same schema from the command line
+(`--schema @invoice_schema.json`) or another SDK.
+
+## Command line
+
+`pip install byteit` also installs the `byteit` command: every API
+operation from a shell, a script or an AI agent.
+
+```bash
+export BYTEIT_API_KEY=YOUR_API_KEY
+
+byteit create-parse-job --file invoice.pdf          # prints the new job
+byteit wait --id JOB_ID                              # until completed or failed
+byteit read-job-result --id JOB_ID --output invoice.md
+byteit create-extract-job --parse-job-id JOB_ID --schema @invoice_schema.json
+```
+
+| Command | Does |
+|---|---|
+| `create-parse-job`, `create-extract-job`, `create-classification-job` | Start a job (prints it as JSON). |
+| `wait --id JOB_ID [--timeout 600]` | Polls with backoff (1 s up to 10 s) until the job is done. |
+| `read-job-status`, `read-job`, `read-jobs` | Follow and list jobs. |
+| `read-job-result --id JOB_ID [--output FILE]` | Download the result (`--output` for binary formats). |
+| `byteit --help`, `byteit COMMAND --help` | Every command and its options. |
+
+Keep the key in `BYTEIT_API_KEY` rather than passing `--api-key`: a flag
+stays in your shell history and is visible to other users in the process
+list. JSON options take inline JSON or `@file.json`. Each command is one
+request; a rate-limited (429) request is retried up to three times, after
+the wait the API asks for.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | API error, or the job failed |
+| `2` | Wrong usage (missing key, option or file) |
+| `3` | `wait` timed out |
 
 ## Endpoints
 
@@ -255,36 +388,22 @@ client.document_classes.delete(
 )
 ```
 
-### API keys
-
-**Create API key** → `CreateApiKeyResponse`
-
-```python
-client.api_keys.create(
-    name="ci-pipeline",
-    expires_in_days=90,
-)
-```
-
-**Delete API key** → `ApiKeyResponse`
-
-```python
-client.api_keys.delete(
-    name="ci-pipeline",
-)
-```
-
-**List API keys** → `ReadApiKeysResponse`
-
-```python
-client.api_keys.list()
-```
-
 ## Jobs, results and errors
 
 ### Lifecycle
 
 Every job runs the same way, whatever its type: create it, follow it with `client.jobs.get_status()` until its `processing_status` is `completed` or `failed`, then download the result with `client.jobs.download_result()`. `client.jobs.get()` returns the whole job.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> pending: create
+    pending --> queued
+    queued --> processing
+    processing --> completed
+    processing --> failed
+    completed --> [*]: client.jobs.download_result()
+```
 
 `processing_status`: Where the job is in its lifecycle: `pending` (received, being inspected), `queued` (accepted, waiting to be processed), `processing`, `completed` (the result can be downloaded) or `failed` (the job's `error` and `error_code` say why). `completed` and `failed` are final.
 
@@ -302,7 +421,7 @@ Responds with 409 while the job is still processing.
 ### Uploads
 
 Accepted file types: `pdf`, `doc`, `docx`, `odt`, `rtf`, `txt`, `md`, `html`, `xlsx`, `xls`, `pptx`, `jpeg`, `jpg`, `png`, `tiff`, `bmp`, `json`, `xml`.
-A document can have up to 250 pages and 200 MB; longer or larger documents are rejected.
+A document can have up to 250 pages; a longer one is rejected.
 An upload request carries up to 50 MB in total and, for operations that take `files`, up to 25 files; a larger upload fails with `FILE_TOO_LARGE` (HTTP 413).
 
 ### Job fields
@@ -364,6 +483,20 @@ Every job has:
 | `document_types` | list of string, nullable | File type of each uploaded file, in upload order. |
 | `has_extras` | boolean | Whether an extras ZIP can be downloaded. |
 
+`job_type` `validation` adds:
+
+| Field | Type | Description |
+|---|---|---|
+| `input_job_ids` | list of string | The jobs whose results the rules read, in no particular order. |
+| `rules` | list of object | The rules that were evaluated, in their JSON form. |
+
+`job_type` `reconciliation` adds:
+
+| Field | Type | Description |
+|---|---|---|
+| `documents` | list of ReconciliationDocument | The named documents the rules compare, in request order. |
+| `rules` | list of object | The rules that were evaluated, in their JSON form. |
+
 ### Error codes
 
 A failed request raises the error for its HTTP status (see *Errors, retries and timeouts*), and its body's `code` is one of these. A failed job reports the same codes in `error_code`. 5xx errors are temporary: retry later.
@@ -400,6 +533,8 @@ A failed request raises the error for its HTTP status (see *Errors, retries and 
 | `UNAUTHORIZED` | 401 | Authentication is required to perform this action. |
 | `FORBIDDEN` | 403 | You do not have permission to perform this action. |
 | `INSUFFICIENT_CREDITS` | 409 | You do not have enough credits for this operation. |
+| `AUTO_TOP_UP_TARGET_TOO_LOW` | 422 | target_balance must be above threshold (`{threshold}`). |
+| `AUTO_TOP_UP_LIMIT_TOO_LOW` | 422 | monthly_limit must be at least `{minimum}` credits (the minimum purchase). |
 | `UPSTREAM_ERROR` | 502 | A dependency failed to process the request. Please try again later. |
 
 ## Errors, retries and timeouts
